@@ -5,6 +5,8 @@ services:
     name: food-journal-api
     runtime: python
     plan: free
+    # Same region as the Neon database (AWS US East 2, Ohio). Cannot be changed after creation.
+    region: ohio
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT

@@ -97,11 +97,11 @@ Les services externes sont remplacés dans les tests par un petit serveur local 
 
 L'ordre compte : base de données → clés → API → interface → autorisation CORS.
 
-1. **Neon (PostgreSQL)** : créer un compte sur neon.com, puis un projet, dans la région **AWS US West 2 (Oregon)** pour qu'il soit proche du serveur Render. Copier la *connection string* (version « pooled »), qui commence par `postgresql://`.
+1. **Neon (PostgreSQL)** : créer un compte sur neon.com, puis un projet, dans la région **AWS US East 2 (Ohio)**, la même que le serveur Render (`region: ohio` dans `render.yaml`). Copier la *connection string* (version « pooled »), qui commence par `postgresql://`.
 2. **Clé Gemini** : sur https://aistudio.google.com, cliquer sur *Get API key*. Dans AI Studio, vérifier quels modèles sont disponibles gratuitement pour la clé et ajuster `GEMINI_MODELS` si besoin.
 3. **Clé USDA** : https://fdc.nal.usda.gov/api-key-signup (gratuit, reçue par courriel). `DEMO_KEY` est trop limité pour une démonstration.
 4. **GitHub** : pousser ce dépôt.
-5. **Render (API)** : *New > Blueprint*, choisir le dépôt (`render.yaml` est détecté, région Oregon par défaut). Renseigner `DATABASE_URL`, `GEMINI_API_KEY`, `USDA_API_KEY`, `DEMO_ACCESS_CODE` (facultatif) et, pour l'instant, `ALLOWED_ORIGINS=http://localhost:5173`. Une fois le déploiement terminé, vérifier `https://<service>.onrender.com/api/health` : il doit afficher `"database": "ok"` et `"ai_configured": true`.
+5. **Render (API)** : *New > Blueprint*, choisir le dépôt (`render.yaml` est détecté, région Ohio). Renseigner `DATABASE_URL`, `GEMINI_API_KEY`, `USDA_API_KEY`, `DEMO_ACCESS_CODE` (facultatif) et, pour l'instant, `ALLOWED_ORIGINS=http://localhost:5173`. Une fois le déploiement terminé, vérifier `https://<service>.onrender.com/api/health` : il doit afficher `"database": "ok"` et `"ai_configured": true`.
 6. **Vercel (interface)** : *Add New > Project*, choisir le dépôt, **Root Directory = `frontend`**. Ajouter la variable `API_URL=https://<service>.onrender.com` (sans `/` final), puis déployer.
 7. **CORS** : dans Render, mettre `ALLOWED_ORIGINS=https://<projet>.vercel.app` (l'URL exacte donnée par Vercel), enregistrer et redéployer.
 8. **Test final** : ouvrir l'URL Vercel sur un téléphone, analyser une vraie photo, corriger une portion, enregistrer, puis vérifier le tableau de bord. `/api/health` ne contacte pas le modèle d'IA : seule une vraie analyse confirme que la clé Gemini et le modèle choisi fonctionnent.
