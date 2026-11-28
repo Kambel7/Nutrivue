@@ -1,0 +1,32 @@
+# Render Blueprint: New > Blueprint, then select this repository.
+# Secrets marked "sync: false" are asked for during setup.
+services:
+  - type: web
+    name: food-journal-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: USDA_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DEMO_ACCESS_CODE
+        sync: false
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_MODELS
+        value: gemini-3.5-flash-lite,gemini-3.1-flash-lite
+      - key: ANALYSIS_LIMIT_PER_VISITOR
+        value: "5"
+      - key: ANALYSIS_LIMIT_PER_IP
+        value: "20"
+      - key: ANALYSIS_LIMIT_GLOBAL
+        value: "100"
