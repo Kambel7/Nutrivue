@@ -178,6 +178,13 @@ def create_app(settings: Settings | None = None) -> Starlette:
     async def summary(request: Request) -> Response:
         return JSONResponse(await call(journal.summary, visitor_id(request), day_param(request)))
 
+    async def history(request: Request) -> Response:
+        raw_days = request.query_params.get("days", "7")
+        days = int(raw_days) if raw_days.isdigit() else 0
+        if not 1 <= days <= 31:
+            raise BadRequest("Paramètre days invalide (1 à 31).")
+        return JSONResponse(await call(journal.history, visitor_id(request), day_param(request), days))
+
     async def meals(request: Request) -> Response:
         vid = visitor_id(request)
         if request.method == "POST":
@@ -213,6 +220,7 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/analyze", analyze, methods=["POST"]),
         Route("/api/foods/search", food_search),
         Route("/api/summary", summary),
+        Route("/api/history", history),
         Route("/api/meals", meals, methods=["GET", "POST"]),
         Route("/api/meals/{meal_id:str}", meal_detail, methods=["GET", "PUT", "DELETE"]),
         Route("/api/images/{image_id:str}", image),

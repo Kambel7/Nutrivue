@@ -1,4 +1,4 @@
-# Journal alimentaire IA : prototype fonctionnel (SEG 4505)
+# Nutrivue : journal alimentaire IA, prototype fonctionnel (SEG 4505)
 
 Application web mobile : on photographie un repas, une IA de vision reconnaît les ingrédients visibles et estime leurs portions, puis les valeurs nutritionnelles sont calculées à partir de **USDA FoodData Central**. On corrige au besoin, on enregistre, et on suit sa journée par rapport à ses objectifs.
 

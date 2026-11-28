@@ -125,3 +125,18 @@ def test_saved_items_include_values_per_100g(client, meal_photo):
     assert rice["per100"]["kcal"] == 130
     unknown = next(i for i in meal["items"] if i["name"] == "Sauce mystère")
     assert unknown["per100"] is None and unknown["kcal"] is None
+
+
+def test_history_of_last_seven_days(client, meal_photo):
+    client.post("/api/meals", json=analysed_meal(client, meal_photo), headers=headers())
+    data = client.get("/api/history?date=2026-11-28&days=7", headers=headers()).json()
+    assert data["goal"] == 2000
+    assert [d["date"] for d in data["days"]][0] == "2026-11-22"
+    assert len(data["days"]) == 7
+    by_day = {d["date"]: d["kcal"] for d in data["days"]}
+    assert by_day["2026-11-27"] == 421.0  # meal saved on DAY
+    assert by_day["2026-11-28"] == 0.0
+    # Other visitors see nothing; invalid ranges are refused.
+    other = client.get("/api/history?date=2026-11-28&days=7", headers=headers(OTHER_VISITOR)).json()
+    assert all(d["kcal"] == 0 for d in other["days"])
+    assert client.get("/api/history?date=2026-11-28&days=90", headers=headers()).status_code == 400

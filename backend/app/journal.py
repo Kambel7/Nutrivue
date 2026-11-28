@@ -8,7 +8,7 @@ server from the cached USDA data, never trusted from the browser.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from . import nutrition
@@ -256,3 +256,22 @@ class Journal:
             "progress": {k: nutrition.progress(goals[k], consumed[k]) for k in nutrition.NUTRIENTS},
             "meals": meals,
         }
+
+    def history(self, visitor_id: str, end: str, days: int = 7) -> dict[str, Any]:
+        """Calories per day for the `days` days ending on `end` (days without meals count 0)."""
+        end_day = date.fromisoformat(end)
+        start_day = end_day - timedelta(days=days - 1)
+        with self.db.connect() as conn:
+            rows = conn.fetchall(
+                "SELECT m.meal_date AS day, SUM(i.kcal) AS kcal FROM meals m "
+                "JOIN meal_items i ON i.meal_id = m.id "
+                "WHERE m.visitor_id = %(v)s AND m.meal_date >= %(start)s AND m.meal_date <= %(end)s "
+                "GROUP BY m.meal_date",
+                {"v": visitor_id, "start": start_day.isoformat(), "end": end_day.isoformat()},
+            )
+        by_day = {row["day"]: round(float(row["kcal"] or 0), 1) for row in rows}
+        series = []
+        for offset in range(days):
+            day = (start_day + timedelta(days=offset)).isoformat()
+            series.append({"date": day, "kcal": by_day.get(day, 0.0)})
+        return {"goal": self.get_goals(visitor_id)["kcal"], "days": series}

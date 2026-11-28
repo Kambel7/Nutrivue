@@ -10,6 +10,7 @@ export function MealPage({ id, navigate }: { id: string; navigate: (to: string) 
   const [meal, setMeal] = useState<Meal | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
     api
@@ -20,13 +21,13 @@ export function MealPage({ id, navigate }: { id: string; navigate: (to: string) 
 
   async function save(payload: MealPayload) {
     setSaving(true);
-    setError("");
+    setSaveError("");
     try {
       const updated = await api.updateMeal(id, payload);
       toast("Modifications enregistrées");
       navigate(`/journal/${updated.date}`);
     } catch (e) {
-      setError((e as Error).message);
+      setSaveError((e as Error).message);
       setSaving(false);
     }
   }
@@ -39,7 +40,7 @@ export function MealPage({ id, navigate }: { id: string; navigate: (to: string) 
       toast("Repas supprimé");
       navigate(`/journal/${meal.date}`);
     } catch (e) {
-      setError((e as Error).message);
+      setSaveError((e as Error).message);
       setSaving(false);
     }
   }
@@ -54,23 +55,32 @@ export function MealPage({ id, navigate }: { id: string; navigate: (to: string) 
       {error && <Notice kind="error">{error}</Notice>}
       {!meal && !error && <Spinner />}
       {meal && (
-        <>
-          {meal.image_url && <img className="preview small" src={apiUrl(meal.image_url)} alt={meal.name} />}
-          <MealEditor
-            initial={{
-              name: meal.name,
-              category: meal.category,
-              date: meal.date,
-              time: meal.time,
-              imageId: meal.image_id,
-              items: meal.items,
-            }}
-            submitLabel="Enregistrer les modifications"
-            saving={saving}
-            onSubmit={save}
-            onDelete={remove}
-          />
-        </>
+        <div className="split">
+          <aside className="split-side stack">
+            {meal.image_url ? (
+              <img className="preview small" src={apiUrl(meal.image_url)} alt={meal.name} />
+            ) : (
+              <p className="hint">Repas ajouté sans photo</p>
+            )}
+          </aside>
+          <div className="split-main stack">
+            <MealEditor
+              initial={{
+                name: meal.name,
+                category: meal.category,
+                date: meal.date,
+                time: meal.time,
+                imageId: meal.image_id,
+                items: meal.items,
+              }}
+              submitLabel="Enregistrer les modifications"
+              saving={saving}
+              submitError={saveError}
+              onSubmit={save}
+              onDelete={remove}
+            />
+          </div>
+        </div>
       )}
     </div>
   );

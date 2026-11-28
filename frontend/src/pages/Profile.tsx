@@ -61,70 +61,76 @@ export function Profile({ health }: { health: Health | null }) {
 
   return (
     <div className="page">
-      <PageHeader title="Profil" subtitle="Vos objectifs nutritionnels quotidiens" />
+      <PageHeader title="Profil" subtitle="Vos objectifs et le fonctionnement des estimations" />
       {error && <Notice kind="error">{error}</Notice>}
       {!goals && !error && <Spinner />}
 
-      {goals && (
-        <form className="card stack" onSubmit={save}>
-          {FIELDS.map((field) => (
-            <label className="field inline" key={field.key}>
-              <span>{field.label}</span>
-              <span className="input-unit">
-                <input
-                  inputMode="decimal"
-                  value={goals[field.key]}
-                  onChange={(e) => setGoals({ ...goals, [field.key]: e.target.value })}
-                  required
-                />
-                <span>{field.unit}</span>
-              </span>
-            </label>
-          ))}
-          <div className="row">
-            <button type="button" className="button secondary" onClick={() => setGoals(toText(DEFAULT_GOALS))}>
-              Valeurs par défaut
-            </button>
-            <button type="submit" className="button" disabled={saving}>
-              {saving ? "Enregistrement…" : "Enregistrer"}
-            </button>
-          </div>
-          <p className="hint">Valeurs de démonstration modifiables, pas une recommandation médicale.</p>
-        </form>
-      )}
+      <div className="split even">
+        {goals && (
+          <form className="card stack" onSubmit={save}>
+            <h2 className="card-title">Objectifs quotidiens</h2>
+            {FIELDS.map((field) => (
+              <label className="field inline" key={field.key}>
+                <span>{field.label}</span>
+                <span className="input-unit">
+                  <input
+                    inputMode="decimal"
+                    value={goals[field.key]}
+                    onChange={(e) => setGoals({ ...goals, [field.key]: e.target.value })}
+                    required
+                  />
+                  <span>{field.unit}</span>
+                </span>
+              </label>
+            ))}
+            <div className="row">
+              <button type="button" className="button secondary" onClick={() => setGoals(toText(DEFAULT_GOALS))}>
+                Valeurs par défaut
+              </button>
+              <button type="submit" className="button" disabled={saving}>
+                {saving ? "Enregistrement…" : "Enregistrer"}
+              </button>
+            </div>
+            <p className="hint">Valeurs de démonstration modifiables, pas une recommandation médicale</p>
+          </form>
+        )}
 
-      <section className="card stack about">
-        <h2 className="section-title">À propos des estimations</h2>
-        <p>
-          Les ingrédients et les portions sont <strong>estimés par une IA</strong> à partir de la photo : ils peuvent être
-          inexacts. Les valeurs nutritionnelles sont calculées à partir de <strong>USDA FoodData Central</strong>,
-          proportionnellement au poids estimé. Aucune valeur n'est inventée quand un ingrédient n'a pas de correspondance.
-        </p>
-        <p className="muted">
-          Prototype universitaire (SEG 4505). La précision de ce prototype n'a pas été mesurée. L'objectif visé pour le produit
-          final est une erreur relative moyenne d'au plus 20 % sur les calories : c'est une cible, pas un résultat démontré.
-        </p>
-        {health ? (
-          <ul className="facts">
-            <li>Modèle d'IA : {PROVIDERS[health.ai_provider] ?? health.ai_provider}</li>
-            <li>Analyses par jour : {health.limits.per_visitor_per_day} par visiteur</li>
-            <li>Votre journal est lié à ce navigateur, sans compte ni mot de passe.</li>
-          </ul>
-        ) : null}
-      </section>
+        <div className="stack">
+          <section className="card stack about">
+            <h2 className="card-title">À propos des estimations</h2>
+            <p>
+              Les ingrédients et les portions sont <strong>estimés par une IA</strong> à partir de la photo : ils peuvent être
+              inexacts. Les valeurs nutritionnelles sont calculées à partir de <strong>USDA FoodData Central</strong>,
+              proportionnellement au poids estimé. Aucune valeur n'est inventée quand un ingrédient n'a pas de correspondance.
+            </p>
+            <p className="muted">
+              Prototype universitaire (SEG 4505). La précision de ce prototype n'a pas été mesurée. L'objectif visé pour le
+              produit final est une erreur relative moyenne d'au plus 20 % sur les calories : c'est une cible, pas un résultat
+              démontré.
+            </p>
+            {health ? (
+              <ul className="facts">
+                <li>Modèle d'IA : {PROVIDERS[health.ai_provider] ?? health.ai_provider}</li>
+                <li>Analyses par jour : {health.limits.per_visitor_per_day} par visiteur</li>
+                <li>Votre journal est lié à ce navigateur, sans compte ni mot de passe.</li>
+              </ul>
+            ) : null}
+          </section>
 
-      <details className="card advanced">
-        <summary>Accès équipe</summary>
-        <form className="stack" onSubmit={saveDemo}>
-          <label className="field">
-            <span>Code d'accès de l'équipe de projet</span>
-            <input value={demo} onChange={(e) => setDemo(e.target.value)} autoComplete="off" />
-          </label>
-          <button className="button secondary" type="submit">
-            Enregistrer le code
-          </button>
-        </form>
-      </details>
+          <details className="card advanced">
+            <summary>Accès équipe</summary>
+            <form className="stack" onSubmit={saveDemo}>
+              <label className="field">
+                <span>Code d'accès de l'équipe de projet</span>
+                <input value={demo} onChange={(e) => setDemo(e.target.value)} autoComplete="off" />
+              </label>
+              <button className="button secondary" type="submit">
+                Enregistrer le code
+              </button>
+            </form>
+          </details>
+        </div>
+      </div>
     </div>
   );
 }

@@ -105,3 +105,8 @@ export interface Health {
   usda_key: string;
   limits: { per_visitor_per_day: number; per_ip_per_day: number; server_per_day: number };
 }
+
+export interface History {
+  goal: number;
+  days: { date: string; kcal: number }[];
+}

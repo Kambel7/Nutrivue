@@ -7,8 +7,8 @@ import path from "node:path";
 
 const dev = process.argv.includes("--dev");
 const apiUrl = (process.env.API_URL ?? (dev ? "http://localhost:8000" : "")).replace(/\/$/, "");
-const appName = process.env.APP_NAME || "Journal alimentaire IA";
-const shortName = process.env.APP_SHORT_NAME || "Journal IA";
+const appName = process.env.APP_NAME || "Nutrivue";
+const shortName = process.env.APP_SHORT_NAME || "Nutrivue";
 
 const options = {
   entryPoints: ["src/main.tsx"],
@@ -39,7 +39,7 @@ async function writeManifest() {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f3f5f1",
+    background_color: "#f6f6f3",
     theme_color: "#1f7a4d",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

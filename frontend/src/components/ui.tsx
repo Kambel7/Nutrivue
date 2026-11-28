@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { apiUrl } from "../api";
-import { categoryLabel, kcal } from "../format";
+import { APP_NAME, categoryLabel, kcal } from "../format";
 import type { Meal } from "../types";
 import {
   AlertIcon,
@@ -12,6 +12,7 @@ import {
   HomeIcon,
   ImageIcon,
   InfoIcon,
+  Mark,
   UserIcon,
 } from "./icons";
 
@@ -21,7 +22,7 @@ export function Notice({ kind = "info", children }: { kind?: "info" | "warning" 
   const Icon = kind === "info" ? InfoIcon : AlertIcon;
   return (
     <div className={`notice notice-${kind}`} role={kind === "error" ? "alert" : "status"}>
-      <Icon size={18} />
+      <Icon />
       <div>{children}</div>
     </div>
   );
@@ -58,7 +59,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {toast && (
         <div className="toast" key={toast.id} role="status">
-          <CheckIcon size={18} />
+          <CheckIcon />
           {toast.message}
         </div>
       )}
@@ -82,15 +83,34 @@ export function BottomNav({ route }: { route: string }) {
     tab === "/" ? route === "/" : route.startsWith(tab) || (tab === "/journal" && route.startsWith("/meal"));
   return (
     <nav className="bottom-nav" aria-label="Navigation principale">
+      <a className="nav-brand" href="#/" aria-label={`${APP_NAME}, accueil`}>
+        <Mark />
+        <span>{APP_NAME}</span>
+      </a>
       {TABS.map(({ route: tab, label, Icon }) => (
-        <a key={tab} href={`#${tab}`} className={active(tab) ? "active" : ""} aria-current={active(tab) ? "page" : undefined}>
-          <span className={tab === "/scan" ? "nav-icon scan" : "nav-icon"}>
-            <Icon size={tab === "/scan" ? 24 : 22} />
+        <a
+          key={tab}
+          href={`#${tab}`}
+          className={`nav-link${tab === "/scan" ? " scan" : ""}${active(tab) ? " active" : ""}`}
+          aria-current={active(tab) ? "page" : undefined}
+        >
+          <span className="nav-icon">
+            <Icon size={20} />
           </span>
           <span>{label}</span>
         </a>
       ))}
     </nav>
+  );
+}
+
+/** Product name, shown at the top of the home screen on phones (the sidebar shows it on desktop). */
+export function Brand() {
+  return (
+    <div className="brand">
+      <Mark size={20} />
+      <span>{APP_NAME}</span>
+    </div>
   );
 }
 
@@ -141,7 +161,7 @@ export function MealCard({ meal }: { meal: Meal }) {
         <img src={apiUrl(meal.image_url)} alt="" loading="lazy" />
       ) : (
         <span className="meal-placeholder">
-          <ImageIcon />
+          <ImageIcon size={20} />
         </span>
       )}
       <span className="meal-info">
@@ -150,7 +170,7 @@ export function MealCard({ meal }: { meal: Meal }) {
           {categoryLabel(meal.category)} · {meal.time.replace(":", " h ")}
         </span>
       </span>
-      <span className="meal-kcal">
+      <span className="meal-kcal figure">
         {kcal(meal.totals.kcal)}
         <small>kcal</small>
       </span>

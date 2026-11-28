@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CATEGORIES, grams as fmtGrams, localDay } from "../format";
+import { CATEGORIES, grams as fmtGrams, kcal, localDay } from "../format";
 import { totals, withGrams } from "../nutrition";
 import type { Category, ItemData, MealPayload } from "../types";
 import { FoodSearch, type FoodChoice } from "./FoodSearch";
-import { MinusIcon, PlusIcon, SparkIcon, TrashIcon } from "./icons";
-import { NutrientLine } from "./Progress";
+import { MinusIcon, PlusIcon, TrashIcon } from "./icons";
+import { NutrientLine, NutritionFacts } from "./Progress";
 import { Notice } from "./ui";
 
 export interface MealDraft {
@@ -24,6 +24,8 @@ interface MealEditorProps {
   initial: MealDraft;
   submitLabel: string;
   saving: boolean;
+  /** Error returned by the server when saving, shown next to the button. */
+  submitError?: string;
   onSubmit: (payload: MealPayload) => void;
   onDelete?: () => void;
 }
@@ -35,7 +37,7 @@ const CONFIDENCE: Record<string, string> = { high: "confiance élevée", medium:
 let nextKey = 0;
 const withKey = (item: ItemData): EditorItem => ({ ...item, key: `item-${nextKey++}` });
 
-export function MealEditor({ initial, submitLabel, saving, onSubmit, onDelete }: MealEditorProps) {
+export function MealEditor({ initial, submitLabel, saving, submitError, onSubmit, onDelete }: MealEditorProps) {
   const [name, setName] = useState(initial.name);
   const [category, setCategory] = useState<Category>(initial.category);
   const [date, setDate] = useState(initial.date);
@@ -156,20 +158,20 @@ export function MealEditor({ initial, submitLabel, saving, onSubmit, onDelete }:
           </div>
         </div>
 
-        <h2 className="section-title">Ingrédients ({items.length})</h2>
+        <h2 className="section-title">
+          Ingrédients <span className="count figure">{items.length}</span>
+        </h2>
         <ul className="items">
           {items.map((item) => (
             <li key={item.key} className="item card">
               <div className="item-head">
                 <div>
                   <strong>{item.name}</strong>
-                  {item.source === "ai" ? (
-                    <span className="badge ai">
-                      <SparkIcon size={12} /> IA{item.confidence ? ` · ${CONFIDENCE[item.confidence]}` : ""}
-                    </span>
-                  ) : (
-                    <span className="badge">Ajout manuel</span>
-                  )}
+                  <span className="meta">
+                    {item.source === "ai"
+                      ? `Estimé par IA${item.confidence ? ` · ${CONFIDENCE[item.confidence]}` : ""}`
+                      : "Ajouté manuellement"}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -177,7 +179,7 @@ export function MealEditor({ initial, submitLabel, saving, onSubmit, onDelete }:
                   onClick={() => remove(item.key)}
                   aria-label={`Retirer ${item.name}`}
                 >
-                  <TrashIcon size={18} />
+                  <TrashIcon />
                 </button>
               </div>
 
@@ -220,26 +222,29 @@ export function MealEditor({ initial, submitLabel, saving, onSubmit, onDelete }:
         </ul>
 
         <button type="button" className="button secondary full" onClick={() => setSearch({ mode: "add" })}>
-          <PlusIcon size={18} /> Ajouter un ingrédient
+          <PlusIcon /> Ajouter un ingrédient
         </button>
 
-        <div className="card totals">
-          <span className="muted">Total du repas</span>
-          <NutrientLine values={sum} />
-          {sum.unmatched_items > 0 && (
-            <p className="hint">Total partiel : {sum.unmatched_items} ingrédient(s) sans données USDA.</p>
-          )}
-        </div>
+        <NutritionFacts
+          scope="pour ce repas"
+          values={sum}
+          portion={items.reduce((total, item) => total + item.grams, 0)}
+          note={sum.unmatched_items > 0 ? `Total partiel : ${sum.unmatched_items} ingrédient(s) sans données USDA` : null}
+        />
 
-        {error && <Notice kind="error">{error}</Notice>}
+        {(error || submitError) && <Notice kind="error">{error || submitError}</Notice>}
 
+        {/* Always visible: an analysis only counts once the meal is saved. */}
         <div className="actions">
+          <span className="actions-total figure">
+            {kcal(sum.kcal)} <small>kcal</small>
+          </span>
           {onDelete && (
             <button type="button" className="button danger-outline" onClick={onDelete} disabled={saving}>
               Supprimer
             </button>
           )}
-          <button type="submit" className="button full" disabled={saving}>
+          <button type="submit" className="button actions-save" disabled={saving}>
             {saving ? "Enregistrement…" : submitLabel}
           </button>
         </div>

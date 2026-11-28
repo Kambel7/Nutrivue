@@ -1,4 +1,4 @@
-import type { AnalysisResult, DaySummary, Goals, Health, Meal, MealPayload, UsdaFood } from "./types";
+import type { AnalysisResult, DaySummary, Goals, Health, History, Meal, MealPayload, UsdaFood } from "./types";
 
 const API_URL = (process.env.API_URL || "").replace(/\/$/, "");
 const VISITOR_KEY = "food-journal.visitor-id";
@@ -113,6 +113,7 @@ export const api = {
   searchFoods: (query: string) =>
     request<{ foods: UsdaFood[] }>(`/api/foods/search?q=${encodeURIComponent(query)}`).then((r) => r.foods),
   summary: (date: string) => request<DaySummary>(`/api/summary?date=${date}`),
+  history: (date: string, days = 7) => request<History>(`/api/history?date=${date}&days=${days}`),
   getMeal: (id: string) => request<Meal>(`/api/meals/${id}`),
   createMeal: (payload: MealPayload) => request<Meal>("/api/meals", json("POST", payload)),
   updateMeal: (id: string, payload: MealPayload) => request<Meal>(`/api/meals/${id}`, json("PUT", payload)),

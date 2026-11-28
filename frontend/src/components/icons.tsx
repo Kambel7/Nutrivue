@@ -1,9 +1,9 @@
-// Small inline SVG icons (no icon library needed).
+// Line icons from one set: 24 px grid, 1.5 stroke, current text color.
 import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
-function Svg({ size = 22, children, ...props }: IconProps) {
+function Svg({ size = 18, children, ...props }: IconProps) {
   return (
     <svg
       width={size}
@@ -11,7 +11,7 @@ function Svg({ size = 22, children, ...props }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -33,6 +33,14 @@ export const CameraIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
     <circle cx="12" cy="13.5" r="3.5" />
+  </Svg>
+);
+
+/** Viewfinder corners around a plate: "analyse this photo". */
+export const ScanIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+    <circle cx="12" cy="12" r="4" />
   </Svg>
 );
 
@@ -116,14 +124,42 @@ export const InfoIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const SparkIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
-  </Svg>
-);
-
 export const CheckIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M5 12l5 5 9-10" />
   </Svg>
 );
+
+/** Product mark: a plate seen from above, in one solid color. */
+export const SunIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </Svg>
+);
+
+/** A plate seen from above, with the camera pointing down at it. */
+export const TopViewIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="15" r="6" />
+    <circle cx="12" cy="15" r="2.5" />
+    <path d="M12 2v5M9.5 4.5L12 7l2.5-2.5" />
+  </Svg>
+);
+
+export const EyeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </Svg>
+);
+
+export function Mark({ size = 24 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="mark">
+      <rect width="24" height="24" rx="6" fill="currentColor" />
+      <circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" strokeWidth="1.75" />
+      <circle cx="12" cy="12" r="3" fill="#fff" />
+    </svg>
+  );
+}

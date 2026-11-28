@@ -1,3 +1,5 @@
+export const APP_NAME = process.env.APP_NAME || "Nutrivue";
+
 import type { Category } from "./types";
 
 export const CATEGORIES: { value: Category; label: string }[] = [
